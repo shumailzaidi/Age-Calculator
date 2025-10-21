@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculator & Age Calculator</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --card: #0b1220;
+      --accent: #06b6d4;
+      --muted: #94a3b8;
+      --glass: rgba(255, 255, 255, 0.03);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: linear-gradient(180deg, #071029 0%, #071620 100%);
+      color: #e6eef6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.6);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 18px
+    }
+
+    /* Calculator */
+    .calc {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .display {
+      height: 56px;
+      border-radius: 10px;
+      background: var(--glass);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12px 16px;
+      font-size: 20px;
+      color: #fff;
+      overflow: hidden
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px
+    }
+
+    button {
+      padding: 14px;
+      border-radius: 10px;
+      border: 0;
+      background: #071a2a;
+      color: #dff6fb;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer
+    }
+
+    button.op {
+      background: linear-gradient(180deg, var(--accent), #0891b2);
+      color: #042024
+    }
+
+    button.double {
+      grid-column: span 2
+    }
+
+    /* Age calculator */
+    .age {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    input[type=date],
+    input[type=text] {
+      padding: 10px;
+      border-radius: 8px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.02);
+      color: inherit
+    }
+
+    .result {
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      font-weight: 700
+    }
+
+    footer {
+      grid-column: 1/-1;
+      margin-top: 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    @media(max-width:880px) {
+      .container {
+        grid-template-columns: 1fr
+      }
+
+      .card {
+        padding: 14px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card calc">
+      <h1 style="text-align: center;">Simple Calculator</h1>
+      <div id="calcDisplay" class="display">0</div>
+      <div class="buttons">
+        <button data-action="clear">C</button>
+        <button data-action="back">⌫</button>
+        <button data-action="percent">%</button>
+        <button class="op" data-action="op">÷</button>
+
+        <button>7</button>
+        <button>8</button>
+        <button>9</button>
+        <button class="op" data-action="op">×</button>
+
+        <button>4</button>
+        <button>5</button>
+        <button>6</button>
+        <button class="op" data-action="op">−</button>
+
+        <button>1</button>
+        <button>2</button>
+        <button>3</button>
+        <button class="op" data-action="op">+</button>
+
+        <button class="double">0</button>
+        <button>.</button>
+        <button class="op" data-action="equals">=</button>
+      </div>
+    </div>
+
+    <div class="card age">
+      <h1 style="text-align: center;">Age Calculator</h1>
+      <div>
+        <label for="dob">Select your date of birth</label>
+        <input id="dob" type="date" />
+      </div>
+      <div>
+        <label for="today">(Optional) Use a different "current" date</label>
+        <input id="today" type="date" />
+      </div>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <button id="calcAge"
+          style="flex:1;padding:10px;border-radius:8px;border:0;background:var(--accent);color:#042024;font-weight:700;">Calculate
+          Age</button>
+        <button id="clearAge"
+          style="padding:10px;border-radius:8px;border:0;background:transparent;color:var(--muted);">Reset</button>
+      </div>
+      <div class="result" id="ageResult">Enter date of birth and press Calculate</div>
+      <div>
+
+<h2>Made By : Shumail Zaidi</h2>
+<h2>I ' am Software Engineer</h2>
+
+
+      </div>
+    </div>
+</div>
+    <footer></footer>
+  </div>
+
+  <script>
+    // Calculator logic
+    (function () {
+      const display = document.getElementById('calcDisplay');
+      let current = '';
+      let last = '';
+      let lastOp = null;
+
+      const toJSOp = o => o === '×' ? '*' : o === '÷' ? '/' : o === '−' ? '-' : o;
+
+      function refresh() {
+        display.textContent = current || last || '0';
+      }
+
+      document.querySelectorAll('.buttons button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          const text = btn.textContent.trim();
+
+          if (action === 'clear') {
+            current = ''; last = ''; lastOp = null; refresh(); return;
+          }
+          if (action === 'back') {
+            if (current) current = current.slice(0, -1); refresh(); return;
+          }
+          if (action === 'percent') {
+            if (current) { current = String(parseFloat(current) / 100); refresh(); } return;
+          }
+          if (action === 'op') {
+            if (!current && !last) return;
+            if (current && last && lastOp) {
+              // compute previous
+              try { last = String(eval(last + toJSOp(lastOp) + current)); } catch (e) { }
+              current = '';
+              lastOp = text;
+              refresh();
+              return;
+            }
+            if (current) { last = current; current = ''; lastOp = text; refresh(); return; }
+            lastOp = text; refresh(); return;
+          }
+          if (action === 'equals') {
+            if (!lastOp || (!last && !current)) return;
+            try {
+              const expression = (last || '0') + toJSOp(lastOp) + (current || last);
+              const res = eval(expression);
+              last = String(res);
+              current = '';
+              lastOp = null;
+              refresh();
+            } catch (e) { display.textContent = 'Error'; }
+            return;
+          }
+
+          // default: number or dot
+          if (text === '.' && current.includes('.')) return;
+          if (text === '0' && current === '0') return;
+          current = (current || '') + text;
+          refresh();
+        })
+      })
+    })();
+
+    // Age calculator logic
+    (function () {
+      const dobEl = document.getElementById('dob');
+      const todayEl = document.getElementById('today');
+      const btn = document.getElementById('calcAge');
+      const clearBtn = document.getElementById('clearAge');
+      const out = document.getElementById('ageResult');
+
+      function calcAge(dob, now) {
+        if (now < dob) return null;
+        let y = now.getFullYear() - dob.getFullYear();
+        let m = now.getMonth() - dob.getMonth();
+        let d = now.getDate() - dob.getDate();
+        if (d < 0) {
+          m -= 1;
+          const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+          d += prevMonth;
+        }
+        if (m < 0) {
+          y -= 1; m += 12;
+        }
+        return { years: y, months: m, days: d };
+      }
+
+      btn.addEventListener('click', () => {
+        if (!dobEl.value) { out.textContent = 'Please select your date of birth.'; return; }
+        const dob = new Date(dobEl.value + 'T00:00:00');
+        const now = todayEl.value ? new Date(todayEl.value + 'T00:00:00') : new Date();
+        const res = calcAge(dob, now);
+        if (!res) { out.textContent = 'Selected date is in the future. Please enter a valid birth date.'; return; }
+        out.textContent = `${res.years} years, ${res.months} months, ${res.days} days`;
+
+      });
+
+      clearBtn.addEventListener('click', () => {
+        dobEl.value = ''; todayEl.value = ''; out.textContent = 'Enter date of birth and press Calculate';
+
+      });
+    })();
+
+  </script>
+
+</body>
+
+</html>
